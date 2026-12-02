@@ -9,12 +9,10 @@ package io.github.proify.lyricon.cloudprovider.xposed
 import com.highcapable.yukihookapi.YukiHook
 import com.highcapable.yukihookapi.annotation.xposed.YukiHookLibXposedEntry
 import com.highcapable.yukihookapi.hook.xposed.YukiHookXposedModule
-import io.github.proify.lyricon.cloudprovider.xposed.Constants.PROVIDER_PACKAGE_NAME
 
 @YukiHookLibXposedEntry(
     targetApiVersion = 101,
-    scope = arrayOf("cn.kuwo.player"),
-    staticScope = true
+    staticScope = false
 )
 open class HookEntry : YukiHookXposedModule {
 
@@ -28,7 +26,6 @@ open class HookEntry : YukiHookXposedModule {
     override fun onInit() {
         YukiHook.configure {
             logging {
-                isEnable = true
                 tag = "CloudProvider "
             }
         }

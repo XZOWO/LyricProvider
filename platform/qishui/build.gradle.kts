@@ -14,12 +14,13 @@ android {
 
     defaultConfig {
         applicationId = "com.naivety.lyricon.qishuiprovider"
-        versionCode = 1
-        versionName = "1.0.0"
+        versionCode = 2
+        versionName = "1.1.0"
     }
 }
 
 dependencies {
     implementation(project(":common:base:extensions-android"))
     implementation(project(":common:codec:lrckit"))
+    implementation(project(":common:codec:qishuikit"))
 }

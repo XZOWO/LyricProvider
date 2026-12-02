@@ -8,6 +8,7 @@ package io.github.proify.lyricon.amprovider.xposed
 
 import io.github.proify.lyricon.amprovider.BuildConfig
 
+/** 模块常量。 */
 object Constants {
     const val PROVIDER_PACKAGE_NAME: String = BuildConfig.APPLICATION_ID
     const val APPLE_MUSIC_PACKAGE_NAME: String = "com.apple.android.music"

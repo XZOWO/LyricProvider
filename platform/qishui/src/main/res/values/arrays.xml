@@ -7,7 +7,7 @@
 <resources>
 
     <string-array name="xposed_scope">
-        <item>com.luna.music</item>
+        <item>com.android.systemui</item>
     </string-array>
 
     <string-array name="lyricon_module_tags">

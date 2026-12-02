@@ -29,11 +29,12 @@
             <option value="$PROJECT_DIR$/common/base/dexkit" />
             <option value="$PROJECT_DIR$/common/base/extensions-android" />
             <option value="$PROJECT_DIR$/common/base/extensions-kt" />
+            <option value="$PROJECT_DIR$/common/base/okhttp-hooker" />
             <option value="$PROJECT_DIR$/common/codec" />
-            <option value="$PROJECT_DIR$/common/codec/amkit-download" />
-            <option value="$PROJECT_DIR$/common/codec/amkit-parser" />
+            <option value="$PROJECT_DIR$/common/codec/amkit" />
             <option value="$PROJECT_DIR$/common/codec/krckit" />
             <option value="$PROJECT_DIR$/common/codec/lrckit" />
+            <option value="$PROJECT_DIR$/common/codec/qishuikit" />
             <option value="$PROJECT_DIR$/common/codec/qrckit" />
             <option value="$PROJECT_DIR$/common/codec/yrckit" />
             <option value="$PROJECT_DIR$/platform" />
@@ -49,6 +50,7 @@
             <option value="$PROJECT_DIR$/platform/poweramp" />
             <option value="$PROJECT_DIR$/platform/qishui" />
             <option value="$PROJECT_DIR$/platform/qq-music" />
+            <option value="$PROJECT_DIR$/platform/qq-music-free" />
             <option value="$PROJECT_DIR$/platform/qq-music-hd" />
             <option value="$PROJECT_DIR$/platform/retro" />
             <option value="$PROJECT_DIR$/platform/splayer" />

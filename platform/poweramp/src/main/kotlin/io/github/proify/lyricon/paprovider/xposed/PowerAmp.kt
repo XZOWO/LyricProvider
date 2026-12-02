@@ -14,12 +14,14 @@ import android.media.session.PlaybackState
 import android.net.Uri
 import androidx.core.content.ContextCompat
 import com.highcapable.kavaref.KavaRef.Companion.resolve
+import com.highcapable.kavaref.extension.classOf
 import com.highcapable.yukihookapi.extension.kavaref.hook
 import com.highcapable.yukihookapi.extension.kavaref.toClass
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
 import com.kyant.taglib.TagLib
 import io.github.proify.cloudlyric.ProviderLyrics
+import io.github.proify.extensions.toRichLyricLines
 import io.github.proify.lrckit.EnhanceLrcParser
 import io.github.proify.lyricon.lyric.model.Song
 import io.github.proify.lyricon.paprovider.bridge.BridgeConstants
@@ -99,7 +101,7 @@ object PowerAmp : YukiBaseHooker(), DownloadCallback {
             .apply {
                 firstMethod {
                     name = "setPlaybackState"
-                    parameters(PlaybackState::class.java)
+                    parameters(classOf<PlaybackState>())
                 }.hook {
                     after {
                         val state = args[0] as? PlaybackState ?: return@after
@@ -159,7 +161,7 @@ object PowerAmp : YukiBaseHooker(), DownloadCallback {
             name = data.title,
             artist = data.artist,
             duration = data.duration,
-            lyrics = parsedLrc
+            lyrics = parsedLrc.toRichLyricLines()
         )
 
         updateSong(song)
