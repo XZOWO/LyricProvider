@@ -6,12 +6,13 @@
 
 package io.github.proify.lyricon.amprovider.xposed
 
+import android.app.Application
 import android.media.MediaMetadata
 import com.highcapable.kavaref.KavaRef.Companion.resolve
 import com.highcapable.kavaref.condition.type.VagueType
 import com.highcapable.kavaref.extension.classOf
 import com.highcapable.yukihookapi.extension.kavaref.hook
-import com.highcapable.yukihookapi.extension.kavaref.toClass
+import com.highcapable.yukihookapi.extension.kavaref.toClassOrNull
 import com.highcapable.yukihookapi.hook.entity.YukiBaseHooker
 import com.highcapable.yukihookapi.hook.log.YLog
 import io.github.proify.extensions.android.ScreenStateMonitor
@@ -31,6 +32,8 @@ import io.github.proify.lyricon.provider.ProviderLogo
  * 同时把 ExoPlayer 的播放状态与进度转发过去。
  */
 object Apple : YukiBaseHooker() {
+
+    private const val TAG = "AMProvider"
 
     /** Lyricon 提供者实例。 */
     private var provider: LyriconProvider? = null
@@ -57,24 +60,26 @@ object Apple : YukiBaseHooker() {
     }
 
     private fun onAppCreate() {
-        val application = hostApplication!!
-        val classLoader = hostClassLoader!!
+        val application = hostApplication ?: return
+        val classLoader = hostClassLoader ?: return
 
-        LyricDiskCache.initialize(application)
-        CredentialsStore.initialize(application)
+        installSafely("LyricDiskCache") { LyricDiskCache.initialize(application) }
+        installSafely("CredentialsStore") { CredentialsStore.initialize(application) }
 
-        translationPreferences = PreferencesMonitor(application, classLoader) { selected ->
-            provider?.player?.setDisplayTranslation(selected)
-        }.also { it.start() }
+        installSafely("PreferencesMonitor") {
+            translationPreferences = PreferencesMonitor(application, classLoader) { selected ->
+                provider?.player?.setDisplayTranslation(selected)
+            }.also { it.start() }
+        }
 
-        initScreenStateMonitor()
-        registerProvider()
+        installSafely("ScreenStateMonitor") { initScreenStateMonitor(application) }
+        installSafely("registerProvider") { registerProvider(application) }
 
-        hookMediaSession()
-        hookExoPlayer()
-        hookController()
+        installSafely("MediaSession") { hookMediaSession(classLoader) }
+        installSafely("ExoPlayer") { hookExoPlayer(classLoader) }
+        installSafely("Controller") { hookController(classLoader) }
 
-        YLog.info("初始化完成：${application.packageName}")
+        YLog.info(tag = TAG, msg = "初始化完成：${application.packageName}")
     }
 
     private fun onMetadata(metadata: MediaMetadataCache.Metadata) {
@@ -143,9 +148,9 @@ object Apple : YukiBaseHooker() {
         provider?.player?.seekTo(position)
     }
 
-    private fun hookMediaSession() {
-        "android.media.session.MediaSession".toClass(hostClassLoader)
-            .resolve()
+    private fun hookMediaSession(classLoader: ClassLoader) {
+        val mediaSessionClass = "android.media.session.MediaSession".toClassOrNull(classLoader) ?: return
+        mediaSessionClass.resolve()
             .firstMethod {
                 name = "setMetadata"
                 parameters(classOf<MediaMetadata>())
@@ -163,8 +168,11 @@ object Apple : YukiBaseHooker() {
         YLog.debug("hook: MediaSession.setMetadata")
     }
 
-    private fun hookExoPlayer() {
-        val playerClass = hostClassLoader!!.loadClass(EXO_PLAYER)
+    private fun hookExoPlayer(classLoader: ClassLoader) {
+        val playerClass = EXO_PLAYER.toClassOrNull(classLoader) ?: run {
+            YLog.warn(tag = TAG, msg = "未找到 $EXO_PLAYER，跳过 ExoMediaPlayer hook")
+            return
+        }
 
         playerClass.declaredConstructors.forEach { constructor ->
             constructor.hook {
@@ -187,8 +195,11 @@ object Apple : YukiBaseHooker() {
         YLog.debug("hook: ExoMediaPlayer")
     }
 
-    private fun hookController() {
-        val controllerClass = hostClassLoader!!.loadClass(CONTROLLER)
+    private fun hookController(classLoader: ClassLoader) {
+        val controllerClass = CONTROLLER.toClassOrNull(classLoader) ?: run {
+            YLog.warn(tag = TAG, msg = "未找到 $CONTROLLER，跳过 LocalMediaPlayerController hook")
+            return
+        }
 
         controllerClass.resolve()
             .firstMethod {
@@ -206,11 +217,11 @@ object Apple : YukiBaseHooker() {
         YLog.debug("hook: LocalMediaPlayerController")
     }
 
-    private fun registerProvider() {
+    private fun registerProvider(application: Application) {
         provider = LyriconFactory.createProvider(
-            context = hostApplication!!,
+            context = application,
             providerPackageName = Constants.PROVIDER_PACKAGE_NAME,
-            playerPackageName = hostApplication!!.packageName,
+            playerPackageName = application.packageName,
             logo = ProviderLogo.fromBase64(Constants.ICON),
         )
         provider?.player?.setDisplayTranslation(translationPreferences?.displayTranslation ?: false)
@@ -218,13 +229,21 @@ object Apple : YukiBaseHooker() {
         YLog.debug("提供者已注册")
     }
 
-    private fun initScreenStateMonitor() {
-        ScreenStateMonitor.initialize(hostApplication!!)
+    private fun initScreenStateMonitor(application: Application) {
+        ScreenStateMonitor.initialize(application)
         ScreenStateMonitor.addListener(object : ScreenStateMonitor.ScreenStateListener {
             override fun onScreenOn() = progress.onScreenOn()
             override fun onScreenOff() = progress.onScreenOff()
             override fun onScreenUnlocked() = progress.onScreenUnlocked()
         })
+    }
+
+    private fun installSafely(name: String, block: () -> Unit) {
+        try {
+            block()
+        } catch (e: Throwable) {
+            YLog.error(tag = TAG, msg = "Apple: $name 初始化失败", e = e)
+        }
     }
 
     private const val EXO_PLAYER = "com.apple.android.music.playback.player.ExoMediaPlayer"

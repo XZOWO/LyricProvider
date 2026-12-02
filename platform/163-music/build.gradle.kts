@@ -15,8 +15,8 @@ android {
     defaultConfig {
         applicationId = "com.naivety.lyricon.cmprovider"
         minSdk = 28
-        versionCode = 10
-        versionName = "1.20"
+        versionCode = 11
+        versionName = "1.20.1"
     }
 }
 

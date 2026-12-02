@@ -15,8 +15,8 @@ android {
     defaultConfig {
         applicationId = "com.naivety.lyricon.paprovider"
         minSdk = 28
-        versionCode = 3
-        versionName = "1.0.6"
+        versionCode = 4
+        versionName = "1.0.7"
     }
 
     buildFeatures {

@@ -14,8 +14,8 @@ android {
 
     defaultConfig {
         applicationId = "com.naivety.lyricon.qmprovider"
-        versionCode = 3
-        versionName = "1.0.10"
+        versionCode = 4
+        versionName = "1.0.11"
     }
 }
 
